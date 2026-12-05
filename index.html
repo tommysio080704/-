@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中文科考前互動刷題（單一完整版）</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --subtle: #efece4;
+      --border: #e2ddd2;
+      --ink: #1e2320;
+      --muted: #5a605b;
+      --jade: #1b4d3e;
+      --jade-hover: #143a2f;
+      --ok: #176045;
+      --ok-bg: #eef7f2;
+      --err: #b43b2c;
+      --err-bg: #fdf1ef;
+      --tip-bg: #f8f3e6;
+      --tip-border: #dfd3b5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--subtle);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 82px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 10px;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      width: 100%;
+    }
+    .btn-primary { background: var(--jade); color: #fff; }
+    .btn-primary:hover { background: var(--jade-hover); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      margin-top: 10px;
+    }
+    .q-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .q-prompt {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 18px;
+      line-height: 1.55;
+    }
+    .opts { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      min-height: 52px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--jade); background: #faf9f5; }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+    .feedback {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .status-line {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .status-ok { color: var(--ok); }
+    .status-err { color: var(--err); }
+    .explain { font-size: 15px; color: var(--ink); margin: 0 0 12px; }
+    .tip-box {
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: #463a1f;
+    }
+    .sticky-next {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 12px 16px;
+      background: rgba(246, 244, 239, 0.94);
+      border-top: 1px solid var(--border);
+    }
+    .sticky-next-inner { max-width: 780px; margin: 0 auto; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stat-cell {
+      background: var(--subtle);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">中文科考前互動刷題</div>
+      <div class="meta" id="headerMeta">離線單一完整版</div>
+    </header>
+    <main id="app"></main>
+  </div>
+  <div class="sticky-next" id="stickyBar" style="display:none;">
+    <div class="sticky-next-inner">
+      <button class="btn btn-primary" id="nextBtn">下一題</button>
+    </div>
+  </div>
+
+  <script>
+    const BANK = [{"id":"fill-01","category":"fill","categoryLabel":"填空必考","lectureRef":"第四講《詩經·楚辭》p.1-2","prompt":"《詩經》分為「風、雅、頌」三大類，其中《雅》又分為《大雅》與《小雅》，兩者合稱為什麼？","options":["二雅","大小雅風","二南","正變雅"],"correctIndex":0,"explanation":"《詩經》按音樂與內容性質分為風（地方民歌）、雅（宮廷正樂）、頌（宗廟祭祀樂歌），其中《雅》分《大雅》與《小雅》，合稱「二雅」。","teacherPoint":"【老師強調的得分點】填空必考！務必寫準「二雅」，切勿受口音影響寫成同音錯字「二牙」。"},{"id":"fill-02","category":"fill","categoryLabel":"填空必考","lectureRef":"第四講《詩經·楚辭》p.1-2","prompt":"關於「詩六義」的分類，下列哪一組正確區分了「內容題材分類」與「創作表現手法」？","options":["內容題材：風、雅、頌；表現手法：賦、比、興","內容題材：賦、比、興；表現手法：風、雅、頌","內容題材：風、賦、雅；表現手法：比、興、頌","內容題材：大雅、小雅；表現手法：賦、比、興"],"correctIndex":0,"explanation":"「詩六義」指風、雅、頌、賦、比、興。前三個（風、雅、頌）是《詩經》的內容與音樂分類；後三個（賦、比、興）是詩歌的創作與表現手法（鋪陳直敘、比喻、起興）。","teacherPoint":"【老師強調的得分點】考題常拆開考「題材分類」與「表現手法」，兩組切忌搞混，且全書共 305 篇也要記熟。"},{"id":"fill-03","category":"fill","categoryLabel":"填空必考","lectureRef":"第一講《緒論》p.4","prompt":"瑞士語言學家索緒爾在《普通語言學教程》中將世界文字分為「表意」與「表音」兩大系統，並將漢字性質定性為何種文字？","options":["表意文字","象形文字","音素文字","純表音文字"],"correctIndex":0,"explanation":"索緒爾在《普通語言學教程》把文字分為表意與表音兩大系統，將漢字定性為「表意文字」。講義同時補充：漢字實際包含表形、表意、表音成分，是形、音、意的結合體。","teacherPoint":"【老師強調的得分點】記住人名「索緒爾」（勿寫成同音誤字「所須要」），定性答案填「表意文字」最精準。"},{"id":"fill-04","category":"fill","categoryLabel":"填空必考","lectureRef":"第三講《諸子概說》p.1, 6-7 / 第七講","prompt":"中國傳統文化中的「三教」與先秦「九流十家」，下列哪一項名單完全正確？","options":["三教：儒、佛、道；十家：儒、道、法、墨、名、陰陽、縱橫、雜、農、小說家","三教：儒、法、道；十家：儒、道、法、墨、名、醫、縱橫、雜、農、兵家","三教：儒、釋、墨；十家：儒、道、法、墨、兵、陰陽、縱橫、雜、農、小說家","三教：儒、佛、道；十家：儒、道、法、墨、名、陰陽、縱橫、雜、醫、兵家"],"correctIndex":0,"explanation":"「三教」為儒教、佛教（釋）、道教；《漢書·藝文志》所載「九流十家」為：儒家、道家、法家、墨家、名家、陰陽家、縱橫家、雜家、農家、小說家（其中前九家入流，小說家不入流，合稱九流十家）。","teacherPoint":"【老師強調的得分點】老師特別提醒：所有流派名稱都要背熟（特別是容易漏掉的名家、雜家、農家、小說家），不能只記常見的幾家。"},{"id":"fill-05","category":"fill","categoryLabel":"填空必考","lectureRef":"第一講 p.3 / 第二講《認識漢語漢字》p.4-5","prompt":"關於漢字「六書」的分類與權威字書《說文解字》作者，下列何者完全正確？","options":["造字法：象形、指事、會意、形聲；用字法：轉注、假借；作者：東漢許慎","造字法：象形、指事、轉注、假借；用字法：會意、形聲；作者：西漢劉向","造字法：象形、會意、轉注、假借；用字法：指事、形聲；作者：東漢班固","造字法：象形、指事、會意、假借；用字法：形聲、轉注；作者：東漢許慎"],"correctIndex":0,"explanation":"「六書」中前四者（象形、指事、會意、形聲）為造字之法，後二者（轉注、假借）為用字之法；系統整理六書的《說文解字》作者為東漢許慎。","teacherPoint":"【老師強調的得分點】「許慎」兩字極易寫錯別字，「慎」右邊是「真」，考前務必親手默寫一次。"},{"id":"fill-06","category":"fill","categoryLabel":"填空必考","lectureRef":"第二講《認識漢語漢字》p.1","prompt":"漢語歷史發展可分為四個時期，其正確順序與現代漢語的歷史起點為何？","options":["上古漢語、中古漢語、近代漢語、現代漢語（20世紀／1919年五四運動起）","遠古漢語、中古漢語、近古漢語、現代漢語（1949年新中國成立起）","上古漢語、中古漢語、近世漢語、當代漢語（1911年辛亥革命起）","先秦漢語、中古漢語、近代漢語、現代漢語（1840年鴉片戰爭起）"],"correctIndex":0,"explanation":"漢語歷史發展四個時期：上古漢語（3世紀以前）、中古漢語（4～12世紀）、近代漢語（13～19世紀）、現代漢語（20世紀／1919年五四運動白話文運動起）。","teacherPoint":"【老師強調的得分點】記清「上古、中古、近代、現代」四個精確名稱，切勿自創「遠古」或「當代」。"},{"id":"fill-07","category":"fill","categoryLabel":"填空必考","lectureRef":"第一講 p.9 / 第九講 p.4-5","prompt":"中國民間傳統節慶中，最具代表性的「四大傳統節慶」是指哪四個節日？","options":["春節、清明、端午、中秋","春節、元宵、端午、中秋","春節、清明、七夕、重陽","春節、端午、中秋、重陽"],"correctIndex":0,"explanation":"中國傳統四大節慶為：春節、清明、端午、中秋（講義另提及元宵、二月二、七夕、重陽、十月一、冬至、臘八等歲時節日）。","teacherPoint":"【老師強調的得分點】「清明」常被誤替換成「元宵」或「重陽」，務必牢記「春節、清明、端午、中秋」。"},{"id":"fill-08","category":"fill","categoryLabel":"填空必考","lectureRef":"第十講《漢字書法藝術概論》p.5","prompt":"中國書法史上「天下三大行書」依序（第一、第二、第三）與作者配對，何者完全正確？","options":["王羲之《蘭亭序》、顏真卿《祭侄文稿》、蘇軾《黃州寒食詩稿》（又稱《黃州寒食帖》）","王羲之《蘭亭序》、柳公權《玄秘塔碑》、蘇軾《赤壁賦》","王獻之《中秋帖》、顏真卿《多寶塔碑》、黃庭堅《松風閣詩帖》","王羲之《蘭亭序》、顏真卿《祭侄文稿》、米芾《蜀素帖》"],"correctIndex":0,"explanation":"天下第一行書：東晉王羲之《蘭亭序》（《蘭亭集序》）；天下第二行書：唐代顏真卿《祭侄文稿》；天下第三行書：北宋蘇軾《黃州寒食詩稿》（又稱《黃州寒食帖》）。","teacherPoint":"【老師強調的得分點】勿寫同音誤字「記住文稿」！寫《祭侄文稿》及優先採用講義用字《黃州寒食詩稿》（可並記《黃州寒食帖》）。"},{"id":"fill-09","category":"fill","categoryLabel":"填空必考","lectureRef":"第五講《中國的教育制度漫談》p.5","prompt":"明代（及明清時期）中國古代的最高學府為何？其簡稱與俗稱分別是什麼？","options":["國子監；簡稱「國學」，俗稱「太學」","國子學；簡稱「太學」，俗稱「私塾」","翰林院；簡稱「翰林」，俗稱「太學」","白鹿洞書院；簡稱「書院」，俗稱「國學」"],"correctIndex":0,"explanation":"明清最高學府為「國子監」，簡稱「國學」，俗稱「太學」。太學始於漢武帝時期，隋代改設國子寺/國子監，明清皆以國子監為最高學府。","teacherPoint":"【老師強調的得分點】三個名稱「國子監」、「國學」、「太學」的對應關係必須滾瓜爛熟。"},{"id":"fill-10","category":"fill","categoryLabel":"填空必考","lectureRef":"第三講 p.6 / 第五講 p.3","prompt":"提出「罷黜百家，獨尊儒術」的思想家，以及採納並實施該政策的皇帝分別是誰？","options":["西漢董仲舒提出，漢武帝採納實施","戰國孟子提出，漢高祖採納實施","戰國荀子提出，秦始皇採納實施","西漢賈誼提出，漢文帝採納實施"],"correctIndex":0,"explanation":"西漢大儒董仲舒在《舉賢良對策》中提出「罷黜百家，獨尊儒術」，獲漢武帝採納實施，並設五經博士、興辦太學，確立儒學正統地位。","teacherPoint":"【老師強調的得分點】注意「罷黜」兩字寫法，「黜」左為「黑」、右為「出」，莫寫錯別字。"},{"id":"fill-11","category":"fill","categoryLabel":"填空必考","lectureRef":"第三講《諸子概說》p.8「十二、醫家」","prompt":"中醫「四診法」（望、聞、問、切）是由哪一位戰國名醫所發明？","options":["扁鵲","華佗","張仲景","李時珍"],"correctIndex":0,"explanation":"中醫望、聞、問、切四診法由戰國時期名醫扁鵲創立（《史記·扁鵲倉公列傳》載其切脈望色之術）。華佗、張仲景為東漢名醫，李時珍為明代醫藥學家。","teacherPoint":"【老師強調的得分點】老師特別點名練習「扁鵲」二字書寫，切勿與華佗、張仲景混淆。"},{"id":"fill-12","category":"fill","categoryLabel":"填空必考","lectureRef":"課堂重點複習（未見於十份講義獨立條目）","prompt":"「唐宋八大家」中，唐代 2 家與宋代 6 家的完整名單何者正確？","options":["唐：韓愈、柳宗元；宋：歐陽修、蘇洵、蘇軾、蘇轍、王安石、曾鞏","唐：韓愈、白居易；宋：歐陽修、蘇洵、蘇軾、蘇轍、司馬光、曾鞏","唐：柳宗元、劉禹錫；宋：歐陽修、蘇軾、黃庭堅、王安石、曾鞏、陸游","唐：韓愈、柳宗元；宋：歐陽修、范仲淹、蘇洵、蘇軾、王安石、辛棄疾"],"correctIndex":0,"explanation":"唐宋八大家指唐代的韓愈、柳宗元（「韓柳」），以及宋代的歐陽修、蘇洵、蘇軾、蘇轍（「三蘇」）、王安石、曾鞏。","teacherPoint":"【老師強調的得分點】老師逐字提醒：柳宗元（非「劉」宗元）、歐陽修（非歐陽「脩」或歐「陽」寫錯）、曾鞏，考試填空寫錯一字即扣分！"},{"id":"fill-13","category":"fill","categoryLabel":"填空必考","lectureRef":"第十講《漢字書法藝術概論》補遺","prompt":"書法史上的「楷書四大家」、「宋四家」與文房四寶「四大名硯」配對，何者正確？","options":["楷書：歐顏柳趙；宋四家：蘇黃米蔡；四大名硯：端、歙、洮、澄泥","楷書：王顏柳蘇；宋四家：蘇黃米趙；四大名硯：端、歙、徽、澄泥","楷書：歐顏柳張；宋四家：歐蘇黃米；四大名硯：端、湖、洮、宣","楷書：歐顏柳趙；宋四家：蘇辛柳李；四大名硯：端、歙、湖、松煙"],"correctIndex":0,"explanation":"楷書四大家為歐陽詢、顏真卿、柳公權、趙孟頫（「歐顏柳趙」，其中顏柳並稱「顏筋柳骨」）；宋四家為蘇軾、黃庭堅、米芾、蔡襄（「蘇黃米蔡」）；四大名硯為端硯、歙硯、洮硯、澄泥硯。","teacherPoint":"【老師強調的得分點】第十講後半部極適合出填空題，「顏筋柳骨」、「歐顏柳趙」、「蘇黃米蔡」與「端、歙、洮、澄泥」務必熟記。"},{"id":"term-01","category":"term","categoryLabel":"名詞解釋","lectureRef":"第四講《詩經·楚辭》p.5-13","prompt":"作答名詞解釋「楚辭」時，下列哪一項最符合宋代黃伯思對「楚辭」地域文化特徵的經典概括與文獻編訂？","options":["「書楚語，作楚聲，紀楚地，名楚物」；漢代劉向集編、王逸作《楚辭章句》","「發乎情，止乎禮義」；漢代毛亨作傳、鄭玄作箋","「不平則鳴，以文為詩」；唐代韓愈整理編纂","「既筆力雄壯，又氣象渾厚」；宋代嚴羽《滄浪詩話》集編"],"correctIndex":0,"explanation":"「楚辭」是戰國時期興起於長江流域荊楚地區的新詩體，黃伯思概括為「書楚語，作楚聲，紀楚地，名楚物」。代表人物為屈原（及宋玉），名篇有《離騷》《九歌》《橘頌》等；漢代劉向集編、王逸作《楚辭章句》。","teacherPoint":"【老師強調的得分點】名詞解釋要「蜘蛛網式多維展開」（至少寫7行）：①荊楚文化背景與黃伯思16字 → ②屈原/宋玉與《離騷》《涉江》 → ③浪漫主義、香草美人、多用「兮」字打破四言格局 → ④劉向集編與王逸《楚辭章句》。"},{"id":"term-02","category":"term","categoryLabel":"名詞解釋","lectureRef":"第六講《唐詩宋詞》p.9-13","prompt":"在名詞解釋或論述題中談「豪放派／豪放詞」的歷史源流時，下列哪一種表述會踩中老師親自點出的【扣分陷阱】？","options":["「北宋大文豪蘇軾（蘇東坡）獨自開創了宋詞豪放派」","「北宋范仲淹《漁家傲》開豪放詞先聲，蘇軾是豪放派最具代表性的詞人」","「豪放詞突破傷春傷別，意象具有『重、拙、大』的特點，如金戈鐵馬、長江泰山」","「南宋辛棄疾以及陸游、張孝祥、陳亮等人將豪放詞推向高峰」"],"correctIndex":0,"explanation":"老師在錄音中明確糾正：不能說「蘇軾開創了豪放派」，只能說蘇軾是豪放派的「代表性詞人」（因北宋范仲淹《漁家傲·秋思》已開拓邊塞與社會題材先聲）。南宋辛棄疾與陸游、張孝祥、陳亮等繼承發揚。","teacherPoint":"【老師強調的得分點】記住三個關鍵詞組：「范仲淹開先聲、蘇軾為代表性詞人（勿寫開創）、意象『重、拙、大』」，並舉《念奴嬌·赤壁懷古》《破陣子》等例證。"},{"id":"term-03","category":"term","categoryLabel":"名詞解釋","lectureRef":"第六講《唐詩宋詞》p.6-8","prompt":"作答名詞解釋「婉約派」時，根據老師在課堂上糾正的兩大陷阱，下列哪一組寫法完全正確且具學術水準？","options":["稱婉約派為詞之本色正宗，風格「清麗婉轉、含蓄蘊藉」，並寫柳永「在婉約派詞人中地位分量極重」","稱柳永是「婉約派的唯一開拓者」，風格是「有傷感、談戀愛的意思」","稱婉約派源於明代戲曲，完全不講究音律，只寫邊塞戰爭","稱李清照《聲聲慢》沒有使用疊詞，屬於豪放派代表作"],"correctIndex":0,"explanation":"詞源自燕樂配樂歌唱，明徐師曾稱「要當以婉約為正」。老師特別叮囑：①勿隨便斷定柳永是「開拓者」，改稱「在婉約派詞人中地位、分量極重」；②勿用「有……的意思」等中學生口語，應改用「清麗婉轉、含蓄蘊藉、講究音律可歌性」等學術詞彙。","teacherPoint":"【老師強調的得分點】必舉代表與作品：柳永《雨霖鈴》、李清照《聲聲慢》、歐陽修《玉樓春》、晏殊、秦觀、李煜、周邦彥。避免口語化表達！"},{"id":"term-04","category":"term","categoryLabel":"名詞解釋","lectureRef":"第五講《中國的教育制度漫談》p.6","prompt":"考試若出現名詞解釋「書院」，下列哪一項回答策略會直接導致大幅扣分？","options":["以「現代大學的住宿書院（如呂志和書院等）」作為核心定義來作答","指出書院始於盛唐官方修書藏書、晚唐出現私立，宋代民辦大盛","列舉宋初四大書院：江西白鹿洞書院、湖南長沙岳麓書院、嵩陽書院、應天府書院","點出書院兼具藏書、講學、研究學術與議論朝政的功能（如明代東林書院）"],"correctIndex":0,"explanation":"老師反覆警告：名詞解釋「書院」必須答中國古代特有的教育與學術機構（中國古代書院），嚴禁答成現代大學的住宿書院！同時注意「白鹿洞書院」位於江西廬山，「岳麓書院」才在湖南長沙。","teacherPoint":"【老師強調的得分點】緊扣「古代書院」歷史脈絡（唐→宋四大書院→元官辦→明東林書院→清末改學堂）與其「政治角色」（議論朝政得失，常被朝廷取締）。"},{"id":"term-05","category":"term","categoryLabel":"名詞解釋","lectureRef":"第六講《唐詩宋詞》p.1-2","prompt":"宋代詩論家嚴羽在《滄浪詩話》中，如何精準概括「盛唐氣象」的核心藝術特徵？","options":["「既筆力雄壯，又氣象渾厚」","「以文為詩，以才學為詩，以議論為詩」","「詞以境界為最上，有造境，有寫境」","「沉鬱頓挫，老成蒼涼，以詩存史」"],"correctIndex":0,"explanation":"「盛唐氣象」是宋元明清時期的文學批評專門術語，指盛唐（玄宗、肅宗兩朝約五十年）詩歌的總體風貌，嚴羽《滄浪詩話》譽為「既筆力雄壯，又氣象渾厚」（雄渾、渾然天成）。","teacherPoint":"【老師強調的得分點】答題四要素：①時期（玄宗、肅宗兩朝）→ ②嚴羽《滄浪詩話》名句 → ③李白、杜甫（《望嶽》《登高》《登樓》）→ ④成因（國力開放、建功立業豪情、掃除南朝浮靡詩風並發揚漢魏建安風骨）。"},{"id":"term-06","category":"term","categoryLabel":"名詞解釋","lectureRef":"第五講《中國的教育制度漫談》p.6","prompt":"關於宋初「四大書院」的完整名單與地理位置，下列哪一項敘述完全正確？","options":["白鹿洞書院（江西廬山）、岳麓書院（湖南長沙）、嵩陽書院、應天府書院","白鹿洞書院（湖南長沙）、岳麓書院（江西廬山）、石鼓書院、東林書院","白鹿洞書院（江西廬山）、東林書院（江蘇無錫）、嵩陽書院、國子監","岳麓書院（湖南長沙）、應天府書院、石鼓書院、太學"],"correctIndex":0,"explanation":"第五講 p.6 所列宋初四大書院完整名單為：白鹿洞書院（江西廬山）、岳麓書院（湖南長沙）、嵩陽書院（河南登封）、應天府書院（河南商丘）。","teacherPoint":"【老師強調的得分點】課堂上有同學把白鹿洞書院說成在「湖南」，被老師當場糾正！切記白鹿洞在「江西」，岳麓在「湖南」。"},{"id":"term-07","category":"term","categoryLabel":"名詞解釋","lectureRef":"第二部分：高分作答技巧","prompt":"針對每題約 6 分的「名詞解釋」，老師建議至少寫約 7 行並採用哪一套「多維度展開」結構？","options":["定位與時代背景 → 核心定義與特徵 → 代表人物與具體作品/機構 → 歷史影響與評價","僅用一兩句話精簡定義「它是什麼」，切忌補充代表人物與作品","全文採用「有……的意思」的口語化翻譯，不需要使用學術詞彙","只背誦代表作全文，不用解釋詞語本身的歷史背景與特徵"],"correctIndex":0,"explanation":"名詞解釋總分佔約 30 分（5題×6分），切忌只寫一兩句！要像蜘蛛網般把知識串聯起來，依「定位背景 → 核心特徵（學術詞彙） → 代表人物作品 → 歷史影響」四步法組織約 7 行內容。","teacherPoint":"【老師強調的得分點】先定性（如「宋詞兩大流派之一」），再寫特徵、舉出具體篇名（如《離騷》《聲聲慢》），最後補上歷史地位或影響，穩拿滿分！"},{"id":"essay-01","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第四講《詩經·楚辭》p.1-5","prompt":"【論述方向 1：詩經與愛情】關於《詩經》三首經典愛情詩的藝術分析，下列何者完全符合講義精讀內容？","options":["《關雎》詩眼為「求」字，體現孔子評「樂而不淫，哀而不傷」；《采葛》運用心理時間與物理時間的反差","《采葛》詩眼為「求」字；《關雎》描寫女子於城闕苦候戀人的焦慮","《子衿》寫男子採葛思歸；《關雎》以「一日不見，如三秋兮」為名句","《國風》多為貴族廟堂祭祀樂歌，感情含蓄壓抑，絕不直接寫男女愛慕"],"correctIndex":0,"explanation":"《周南·關雎》詩眼為「求」，體現「樂而不淫，哀而不傷」的中和之美；《采葛》「一日不見，如三月／三秋／三歲兮」以心理時間與物理時間反差表現深切思念（蔣立甫評「妙在語言悖理」）；《鄭風·子衿》寫女子城闕候人、「青青子衿／佩」借代戀人。","teacherPoint":"【老師強調的得分點】論述《詩經與愛情》時，必點出三首篇名與「賦比興、回環復沓（疊章）」手法，並可對比現代快節奏戀愛觀談個人體悟。"},{"id":"essay-02","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第七講《宗教文化與中國》p.3-4","prompt":"【論述方向 2：儒釋道】若選擇論述「儒家」，應先辨析「儒學、儒家、儒教」並提及儒家的聖經為何？若選「道」，如何區分道家與道教？","options":["儒家聖經為《十三經》；道家為先秦哲學（老莊無為自然），道教為本土宗教（奉太上老君、求得道成仙）","儒家聖經為《四書》；道家與道教完全相同，均由莊子正式創教","儒學專指宗教儀式；佛教聖經為《十三經》，道教不講修煉養生","儒家核心僅有「無為而治」，道家核心為「內聖外王、罷黜百家」"],"correctIndex":0,"explanation":"第七講 p.3 明確區分儒學（學說）、儒家（階層）、儒教（信仰），儒家經典總稱為《十三經》；道家（老子、莊子）為先秦哲學流派，主張清虛自守、道法自然；道教則是中國本土宗教，奉太上老君為教主，核心為「得道成仙」與修煉養生。","teacherPoint":"【老師強調的得分點】老師建議在儒、釋、道中「擇一寫深寫透」，不要貪多寫雜！選儒就緊扣「仁、禮、中庸、內聖外王」；選道就必先釐清道家與道教之別。"},{"id":"essay-03","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第七講《宗教文化與中國》p.3-4（錄音未細講）","prompt":"【講義盲區：佛教與宗教文化】關於佛教傳入中國內地的時代考證與核心基本教義，下列哪一項符合第七講講義內容？","options":["古印度喬達摩·悉達多創立，考證約於秦朝傳入中國內地；基本教義含緣起、法印、四諦、八正道、因果業報、涅盤等","由玄奘於唐代創立於長安，基本教義僅有「仁、義、禮、智、信」","約於明末清初隨傳教士傳入，核心信仰為太上老君與修煉成仙","在中國僅影響漢族文學，對藏族、蒙古族文化幾乎沒有影響"],"correctIndex":0,"explanation":"第七講 p.3-4 指出：佛教由古印度迦毗羅衛國王子喬達摩·悉達多創立，考證約於秦朝傳入中國內地；教義分實踐面與哲學面，基本教義包括緣起、法印、四諦、八正道、十二因緣、因果業報、涅盤等，且是藏、蒙、傣等少數民族的主體文化。","teacherPoint":"【老師強調的得分點】第七講在錄音中被快速帶過，考前務必熟記「四諦、八正道、緣起」與「約秦朝傳入」等講義細節。"},{"id":"essay-04","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第六講《唐詩宋詞》p.1-5","prompt":"【論述方向 3：唐詩與酒的互動】在論述唐詩與酒的雙向互動時，若對比李白與杜甫，下列哪一項解析最貼合講義與課堂重點？","options":["李白（天才之詩）以酒展現盛唐氣象與蔑視權貴的浪漫豪情；杜甫（學人之詩／詩聖）之酒常承載亂世憂民與農家共飲的真摯人情","李白一生嚴格戒酒，詩中從不寫酒；杜甫只寫宮廷盛宴的歡樂飲酒","唐詩與酒毫無關聯，喝酒寫作是到了清代小說才出現的文化現象","杜甫「清水出芙蓉，天然去雕飾」專門用來讚美李白的飲酒詩風"],"correctIndex":0,"explanation":"講義第六講將李白譽為「天才之詩」（「清水出芙蓉，天然去雕飾」），借酒助興展現盛唐開放豪邁；杜甫為「學人之詩／詩聖」，經歷安史之亂，酒在杜詩中往往承載沉鬱頓挫的家國苦悶或如《遭田父泥飲美嚴中丞》寫農家開瓶共飲的真摯風土人情。","teacherPoint":"【老師強調的得分點】答題時主體必須緊扣「唐詩」與「盛唐氣象」，點出酒在中國文化中的三大功能：社交禮儀、豪情壯志、排遣愁緒。"},{"id":"essay-05","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第六講《唐詩宋詞》p.9-10","prompt":"【論述方向 4：豪放派】講義第六講歸納了豪放詞的「五大藝術屬性」與思辨誤區，下列敘述何者正確？","options":["突破傷春傷別、情感充沛主觀、境界闊大、意象「重拙大」、典故運用量大；且不可貼死標籤（如范仲淹亦作婉約《蘇幕遮》）","豪放派詞人一生絕不寫任何婉約詞，且詞中絕對不允許出現女性意象","豪放詞最大特點是不使用任何歷史典故，語言全用白話口語","宋詞從晚唐五代起便以豪放為正宗，婉約派只是明代才出現的支流"],"correctIndex":0,"explanation":"豪放詞五大屬性：①突破「傷春傷別」關注社會家國；②情感充沛主觀；③境界闊大、時空遼遠；④意象「重、拙、大」；⑤典故運用量大。思辨誤區：詞人風格並非非黑即白，范仲淹亦有婉約名作《蘇幕遮》，蘇軾《念奴嬌》也「剛柔相濟」安放小喬。","teacherPoint":"【老師強調的得分點】在論述題中加入「不可機械貼標籤」與「剛柔相濟」的思辨分析，能展現系統性學術視野，極易拿高分！"},{"id":"essay-06","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第一講 p.9 / 第九講 p.4-5","prompt":"【論述方向 6：傳統節慶式微與文化中興】分析傳統節慶式微原因並提出「文化中興」方案時，可借鑒中國歷史上哪個朝代的節日轉型經驗？","options":["唐代：將節日從原始祭拜禁忌中解放，轉為「娛樂禮儀型」，使過節成為時尚社交活動","夏商周：規定所有節慶只能用於嚴肅祭祀祖先，嚴禁任何娛樂與消費","明清時期：全面禁止民間過春節與中秋，改以西方聖誕節替代","魏晉時期：徹底取消二十四節氣，使農業與曆法完全脫鉤"],"correctIndex":0,"explanation":"第一講 p.9 指出唐代把節日從原始祭祀禁忌的沉重色彩中解放出來，轉變為「娛樂禮儀型」的時尚盛會；這正是回應現代傳統節慶因沉重祭祖禁忌而被西方歡樂商業包裝的洋節（如聖誕節）比下去時，實現文化中興的最佳借鑒。","teacherPoint":"【老師強調的得分點】扣緊「農耕曆法與二十四節氣（夏商萌芽、戰國齊備）→ 傳統節慶沉重禁忌 vs 洋節商業歡樂對比 → 借鑒唐代娛樂禮儀轉型實現文化中興」。"},{"id":"essay-07","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第七講《宗教文化與中國》p.4-6","prompt":"【論述方向 7：宗教信仰與現實生活】現代思想家蔡元培提出「以美育代宗教」說，其核心立論依據為何？","options":["隨科學發達，人的「知識、意志」已脫離宗教，情感若受宗教煽動易生禍端，故宜以具普遍性與非功利性的「純粹之美育」陶養性情","認為宗教與政治應該完全合一（政教合一），並用強制律法禁止所有藝術與美育活動","主張只有宗教才能促進科學研究，美育會導致社會道德全面崩壞","主張以科舉八股文取代所有傳統宗教信仰與藝術建築"],"correctIndex":0,"explanation":"第七講 p.4-6 選讀蔡元培《以美育代宗教》，指出隨科學進步，知識與意志已擺脫宗教束縛；而「情感」若被宗教激刺煽動（排他性與盲從）易釀衝突，唯有具普遍性與非功利性的「純粹之美育」能純潔陶養現代人的情感。","teacherPoint":"【老師強調的得分點】這是第 7 道論述題的王牌亮點！先寫宗教對建築、文學、倫理、節慶與少數民族生活的正面塑造，再談政教衝突負面性，最後引蔡元培「以美育代宗教」收束昇華。"},{"id":"essay-08","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第八講《中國古代科舉制度淺說》p.1-5（錄音未提及）","prompt":"【論述方向 8：科舉制度（必考盲區）】中國歷代選官制度的正確演變順序，以及明清科舉正式的三級考試名稱為何？","options":["演變：禪讓 → 世卿世祿 → 察舉 → 九品中正 → 科舉；明清三級：鄉試、會試、殿試（分三甲）","演變：科舉 → 察舉 → 世卿世祿 → 九品中正；明清三級：院試、鄉試、朝考","演變：世卿世祿 → 九品中正 → 察舉 → 科舉；明清三級：童試、舉試、狀元試","演變：禪讓 → 科舉 → 察舉 → 世卿世祿；明清三級：省試、京試、廷試"],"correctIndex":0,"explanation":"第八講 p.1-5：中國選官歷經「禪讓 → 世卿（血緣）→ 察舉（漢代舉薦）→ 九品中正（魏晉門第）→ 科舉（隋創、唐定、宋完備、明清延續）」。明清正式科舉三級考試為：鄉試（中舉人）、會試（中貢士）、殿試（分一、二、三甲進士）。","teacherPoint":"【老師強調的得分點】第八講錄音完全沒複習，卻確定是八大論述題之一！務必背熟演變順序與「鄉試、會試、殿試」三級名稱。"},{"id":"essay-09","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第八講《中國古代科舉制度淺說》p.3-5","prompt":"【論述方向 8：科舉制度與現代升學考試】宋代為確保科舉公平確立了哪四項著名的防弊保密制度？明清近代思想家又如何批判八股文流弊？","options":["宋代四法：鎖院、禁挾書、彌封、謄錄；批判：顧炎武指其害甚於焚書坑儒，嚴復批「錮智慧、壞心術、滋遊手」","宋代四法：察舉、九品、貼經、墨義；批判：董仲舒指八股文「罷黜百家」","宋代四法：糊名、公開舉薦、世襲、口試；批判：蔡元培批「以美育代科舉」","宋代四法：鄉試、會試、殿試、朝考；批判：韓愈批八股「文起八代之衰」"],"correctIndex":0,"explanation":"第八講 p.3-5：宋代確立鎖院（考官隔離）、禁挾書（嚴禁夾帶）、彌封（遮蓋考生姓名）、謄錄（專人抄寫試卷防認筆跡）四大程序正義制度，奠定現代公開考試公平基礎；流弊方面，顧炎武指八股之害甚於焚書坑儒，康有為批致「民智不開」，嚴復提出八股三害：「錮智慧、壞心術、滋遊手」。","teacherPoint":"【老師強調的得分點】寫第 8 題「我對科舉制度（升學考試）的認識」時，用宋代「鎖院、彌封、謄錄」談現代高考程序公平，再用嚴復「錮智慧、壞心術、滋遊手」反思過度應試化，邏輯極為完整！"},{"id":"essay-10","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第九講《社會習俗面面觀》p.1-4（錄音未細講）","prompt":"【講義盲區：社會習俗】第九講中關於傳統婚姻與喪葬禮俗的「七出、三不去」與「丁憂、奪情」，下列解釋何者正確？","options":["「七出／三不去」為古代休妻條件與限制；「丁憂」指官員遭逢父母喪事須辭官守制，「奪情」則是朝廷因需要令其守喪期未滿即起復任職","「七出」指七種出仕做官的途徑；「丁憂」指科舉落榜後的憂鬱心理","「三不去」指學生不可離開書院的三條校規；「奪情」指詩歌中的豪放抒情手法","「丁憂」與「奪情」均屬於先秦道家莊子的養生修煉術語"],"correctIndex":0,"explanation":"第九講 p.2-3：古代婚姻有「七出」（無子、淫佚、不事舅姑、口舌、盜竊、妒忌、惡疾）與保護妻子的「三不去」（有所取無所歸、與更三年喪、前貧賤後富貴）；喪俗中「丁憂」指朝廷官員父母亡故須辭官回鄉守喪（通常三年），「奪情」則是國家需才孔急時，朝廷強令未滿喪期者繼續留任或起復（如張居正奪情事件）。","teacherPoint":"【老師強調的得分點】「七出三不去」、「丁憂奪情」及「姓氏之別（上古姓別婚姻、氏別貴賤）、避諱三原則」錄音均未講，極可能出現在備選卷（B卷）或填空題！"},{"id":"essay-11","category":"essay","categoryLabel":"論述與盲區","lectureRef":"第二部分：考場避坑守則","prompt":"關於考場作答的扣分陷阱與備試策略，下列哪一項最符合老師在複習課的叮囑？","options":["論述題為開放命題，須緊扣題幹且「自圓其說」，不可只熟自己小組那題，8 個小組報告主題都要消化","論述題可自由發揮，就算問《詩經》也可大談武漢熱乾麵或榴槤價格","考場試卷只有唯一一套 A 卷，可將整理筆記公開上傳大群組分享","名詞解釋只要寫出正確的 1 句話定義即可拿滿 6 分，多寫反而扣分"],"correctIndex":0,"explanation":"老師明確叮囑：①論述題雖開放，但必須扣緊題目（切勿寫《詩經》卻扯熱乾麵、寫《楚辭》談榴槤），以系統學術話語自圓其說並寫出新意；②所有 8 個小組主題都要準備；③試卷備有 A、B 兩套，切勿公開外流筆記；④老師已要求多附答題紙，鼓勵寫長、寫深。","teacherPoint":"【老師強調的得分點】記住三個核心：填空保底 9–10 分、名詞解釋 7 行四步法拿穩 30 分、論述題扣題深寫衝高 60 分，絕不輕言棄考！"}];
+    const STORAGE_KEY = 'chi_exam_wrong_ids_v1';
+    let filter = 'all';
+    let deck = [];
+    let idx = 0;
+    let answers = {};
+    let isRetryMode = false;
+    let wrongBank = [];
+    try {
+      wrongBank = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (e) { wrongBank = []; }
+
+    const app = document.getElementById('app');
+    const stickyBar = document.getElementById('stickyBar');
+    const nextBtn = document.getElementById('nextBtn');
+    const headerMeta = document.getElementById('headerMeta');
+
+    function saveWrong() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(wrongBank)); } catch (e) {}
+    }
+
+    function renderHome() {
+      stickyBar.style.display = 'none';
+      headerMeta.textContent = '題庫共 ' + BANK.length + ' 題';
+      const countMap = {
+        all: BANK.length,
+        fill: BANK.filter(q => q.category === 'fill').length,
+        term: BANK.filter(q => q.category === 'term').length,
+        essay: BANK.filter(q => q.category === 'essay').length
+      };
+      app.innerHTML = `
+        <div class="card">
+          <div class="q-meta">考前衝刺系統 · 即時批改與錯題重練</div>
+          <h1 style="margin:0 0 10px;font-size:24px;">十講高頻考點互動刷題</h1>
+          <p style="margin:0 0 18px;color:var(--muted);font-size:15px;">
+            收錄老師親口劃定的 11 項填空必考點、5 大名詞解釋得分陷阱與 8 個論述方向，答題後立即批改並展開得分點。
+          </p>
+          <div class="tabs">
+            <button class="tab-btn ${filter==='all'?'active':''}" onclick="setFilter('all')">全部 (${countMap.all})</button>
+            <button class="tab-btn ${filter==='fill'?'active':''}" onclick="setFilter('fill')">填空必考 (${countMap.fill})</button>
+            <button class="tab-btn ${filter==='term'?'active':''}" onclick="setFilter('term')">名詞解釋 (${countMap.term})</button>
+            <button class="tab-btn ${filter==='essay'?'active':''}" onclick="setFilter('essay')">論述盲區 (${countMap.essay})</button>
+          </div>
+          <button class="btn btn-primary" onclick="startQuiz(false)">開始刷題</button>
+          ${wrongBank.length > 0 ? `<button class="btn btn-outline" onclick="startQuiz(true)">只重練累積錯題（${wrongBank.length} 題）</button>` : ''}
+        </div>
+      `;
+    }
+
+    window.setFilter = function(f) { filter = f; renderHome(); };
+
+    window.startQuiz = function(retry) {
+      isRetryMode = retry;
+      if (retry) {
+        const set = new Set(wrongBank);
+        deck = BANK.filter(q => set.has(q.id));
+      } else {
+        deck = filter === 'all' ? [...BANK] : BANK.filter(q => q.category === filter);
+      }
+      idx = 0;
+      answers = {};
+      if (!deck.length) { renderHome(); return; }
+      renderQuestion();
+    };
+
+    function renderQuestion() {
+      const q = deck[idx];
+      const rec = answers[q.id];
+      headerMeta.textContent = (isRetryMode ? '錯題重練 · ' : '') + (idx + 1) + ' / ' + deck.length;
+      const letters = ['A', 'B', 'C', 'D'];
+      let optsHtml = q.options.map((opt, i) => {
+        let cls = 'opt-btn';
+        if (rec) {
+          if (i === q.correctIndex) cls += ' correct';
+          else if (i === rec.selectedIndex && !rec.isCorrect) cls += ' wrong';
+        }
+        return `<button class="${cls}" ${rec ? 'disabled' : ''} onclick="pickOption(${i})">
+          <span style="font-weight:700;min-width:20px;">${letters[i]}.</span>
+          <span>${opt}</span>
+        </button>`;
+      }).join('');
+
+      let fbHtml = '';
+      if (rec) {
+        fbHtml = `
+          <div class="feedback">
+            <div class="status-line ${rec.isCorrect ? 'status-ok' : 'status-err'}">
+              ${rec.isCorrect ? '✓ 答對了' : '✕ 答錯了（正確選項為 ' + letters[q.correctIndex] + '）'}
+            </div>
+            <p class="explain">${q.explanation}</p>
+            <div class="tip-box">${q.teacherPoint}</div>
+          </div>
+        `;
+        stickyBar.style.display = 'block';
+        nextBtn.textContent = idx + 1 >= deck.length ? '查看測驗成績' : '下一題';
+      } else {
+        stickyBar.style.display = 'none';
+      }
+
+      app.innerHTML = `
+        <div class="card">
+          <div class="q-meta">${q.categoryLabel} · ${q.lectureRef}</div>
+          <h2 class="q-prompt">${q.prompt}</h2>
+          <div class="opts">${optsHtml}</div>
+          ${fbHtml}
+        </div>
+      `;
+    }
+
+    window.pickOption = function(optIdx) {
+      const q = deck[idx];
+      if (answers[q.id]) return;
+      const isCorrect = optIdx === q.correctIndex;
+      answers[q.id] = { selectedIndex: optIdx, isCorrect };
+      const set = new Set(wrongBank);
+      if (isCorrect) set.delete(q.id);
+      else set.add(q.id);
+      wrongBank = Array.from(set);
+      saveWrong();
+      renderQuestion();
+    };
+
+    nextBtn.onclick = function() {
+      if (idx + 1 < deck.length) {
+        idx += 1;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        renderResult();
+      }
+    };
+
+    function renderResult() {
+      stickyBar.style.display = 'none';
+      const total = deck.length;
+      const wrongList = deck.filter(q => answers[q.id] && !answers[q.id].isCorrect);
+      const correct = total - wrongList.length;
+      const acc = Math.round((correct / total) * 100);
+      headerMeta.textContent = '測驗結算';
+
+      app.innerHTML = `
+        <div class="card">
+          <div class="q-meta">本輪測驗結算</div>
+          <h2 style="margin:0 0 6px;font-size:24px;">正確率 ${acc}%</h2>
+          <div class="stat-row">
+            <div class="stat-cell"><div class="stat-val">${correct}</div><div class="stat-lbl">答對題數</div></div>
+            <div class="stat-cell"><div class="stat-val" style="color:var(--err)">${wrongList.length}</div><div class="stat-lbl">答錯題數</div></div>
+            <div class="stat-cell"><div class="stat-val">${total}</div><div class="stat-lbl">本輪總題數</div></div>
+          </div>
+          ${wrongList.length > 0 ? `<button class="btn btn-primary" onclick="retrySessionWrong()">只重練答錯的題目（${wrongList.length} 題）</button>` : '<p style="color:var(--ok);font-weight:600;">本輪全部答對！考前重點掌握得非常紮實。</p>'}
+          <button class="btn btn-outline" onclick="renderHome()">返回題庫首頁</button>
+        </div>
+      `;
+      window._sessionWrongIds = wrongList.map(q => q.id);
+    }
+
+    window.retrySessionWrong = function() {
+      const set = new Set(window._sessionWrongIds || []);
+      deck = BANK.filter(q => set.has(q.id));
+      isRetryMode = true;
+      idx = 0;
+      answers = {};
+      renderQuestion();
+    };
+
+    renderHome();
+  </script>
+</body>
+</html>
